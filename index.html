@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zenvy — Shop Smart, Live Bold</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { zen: ['Inter', 'sans-serif'] },
+          colors: {
+            zenvy: { 50:'#f0fdf4',100:'#dcfce7',200:'#bbf7d0',300:'#86efac',400:'#4ade80',500:'#22c55e',600:'#16a34a',700:'#15803d',800:'#166534',900:'#14532d' },
+            dark: { 50:'#f8fafc',100:'#f1f5f9',200:'#e2e8f0',300:'#cbd5e1',400:'#94a3b8',500:'#64748b',600:'#475569',700:'#334155',800:'#1e293b',900:'#0f172a',950:'#020617' }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    body { font-family:'Inter',sans-serif; background:#f8fafc; overscroll-behavior-y:contain; }
+    ::-webkit-scrollbar { width:0; height:0; }
+
+    /* Animations */
+    @keyframes slideUp { from{transform:translateY(30px);opacity:0}to{transform:translateY(0);opacity:1} }
+    @keyframes slideInRight { from{transform:translateX(100%)}to{transform:translateX(0)} }
+    @keyframes slideOutRight { from{transform:translateX(0)}to{transform:translateX(100%)} }
+    @keyframes fadeIn { from{opacity:0}to{opacity:1} }
+    @keyframes fadeOut { from{opacity:1}to{opacity:0} }
+    @keyframes pulse { 0%,100%{opacity:1}50%{opacity:.5} }
+    @keyframes bounce { 0%,100%{transform:scale(1)}50%{transform:scale(1.2)} }
+    @keyframes toastIn { from{transform:translateY(-20px) scale(.95);opacity:0}to{transform:translateY(0) scale(1);opacity:1} }
+    @keyframes toastOut { from{transform:translateY(0) scale(1);opacity:1}to{transform:translateY(-20px) scale(.95);opacity:0} }
+    @keyframes shimmer { 0%{background-position:-200% 0}100%{background-position:200% 0} }
+    @keyframes scaleIn { from{transform:scale(.8);opacity:0}to{transform:scale(1);opacity:1} }
+    @keyframes ripple { to{transform:scale(4);opacity:0} }
+    @keyframes confetti { 0%{transform:translateY(0) rotate(0);opacity:1}100%{transform:translateY(-200px) rotate(720deg);opacity:0} }
+    @keyframes heartBeat { 0%{transform:scale(1)}15%{transform:scale(1.3)}30%{transform:scale(1)}45%{transform:scale(1.15)}60%{transform:scale(1)} }
+
+    .animate-slideUp { animation:slideUp .5s ease-out forwards; }
+    .animate-fadeIn { animation:fadeIn .3s ease-out; }
+    .animate-pulse-custom { animation:pulse 1.5s ease-in-out infinite; }
+    .animate-bounce-custom { animation:bounce .3s ease-out; }
+    .animate-scaleIn { animation:scaleIn .3s ease-out; }
+    .animate-heartBeat { animation:heartBeat .6s ease-out; }
+
+    .skeleton { background:linear-gradient(90deg,#e2e8f0 25%,#f1f5f9 50%,#e2e8f0 75%); background-size:200% 100%; animation:shimmer 1.5s infinite; }
+
+    .cart-drawer { transform:translateX(100%); transition:transform .35s cubic-bezier(.4,0,.2,1); }
+    .cart-drawer.open { transform:translateX(0); }
+
+    .overlay { opacity:0; pointer-events:none; transition:opacity .35s ease; }
+    .overlay.active { opacity:1; pointer-events:auto; }
+
+    .toast-enter { animation:toastIn .4s ease-out forwards; }
+    .toast-exit { animation:toastOut .3s ease-in forwards; }
+
+    .product-card { animation:slideUp .5s ease-out forwards; opacity:0; }
+    .product-card:nth-child(1){animation-delay:.05s}
+    .product-card:nth-child(2){animation-delay:.1s}
+    .product-card:nth-child(3){animation-delay:.15s}
+    .product-card:nth-child(4){animation-delay:.2s}
+    .product-card:nth-child(5){animation-delay:.25s}
+    .product-card:nth-child(6){animation-delay:.3s}
+    .product-card:nth-child(7){animation-delay:.35s}
+    .product-card:nth-child(8){animation-delay:.4s}
+
+    .ripple-effect { position:absolute;border-radius:50%;background:rgba(255,255,255,.4);animation:ripple .6s linear; }
+
+    .bottom-nav-item.active .nav-icon { color:#22c55e; }
+    .bottom-nav-item.active .nav-label { color:#22c55e; }
+    .bottom-nav-item.active .nav-indicator { transform:scaleX(1); }
+
+    .category-chip.active { background:#22c55e; color:#fff; box-shadow:0 4px 15px rgba(34,197,94,.3); }
+
+    .search-input:focus { box-shadow:0 0 0 3px rgba(34,197,94,.2); }
+
+    /* Profile & Orders page sections */
+    .section-hidden { display:none; }
+    .section-visible { display:block; }
+
+    .confetti-piece { position:fixed; width:10px; height:10px; border-radius:2px; animation:confetti 1s ease-out forwards; pointer-events:none; z-index:9999; }
+  </style>
+</head>
+<body class="font-zen bg-dark-50 pb-20 select-none">
+
+  <!-- ═══════════════ TOAST CONTAINER ═══════════════ -->
+  <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] flex flex-col gap-2 w-[90%] max-w-sm"></div>
+
+  <!-- ═══════════════ HEADER ═══════════════ -->
+  <header id="main-header" class="fixed top-0 left-0 right-0 z-50 bg-white/80 backdrop-blur-xl border-b border-dark-100/50 transition-all duration-300">
+    <div class="max-w-lg mx-auto px-4 py-3">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <div class="w-9 h-9 bg-gradient-to-br from-zenvy-400 to-zenvy-600 rounded-xl flex items-center justify-center shadow-lg shadow-zenvy-500/20">
+            <span class="text-white font-black text-sm">Z</span>
+          </div>
+          <div>
+            <h1 class="text-lg font-extrabold text-dark-900 tracking-tight leading-none">Zenvy</h1>
+            <p class="text-[10px] text-dark-400 font-medium -mt-0.5">Shop Smart, Live Bold</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <button onclick="openCartDrawer()" class="relative p-2 rounded-xl hover:bg-dark-100 active:scale-95 transition-all" aria-label="Cart">
+            <svg class="w-6 h-6 text-dark-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+            <span id="header-cart-badge" class="absolute -top-0.5 -right-0.5 bg-zenvy-500 text-white text-[10px] font-bold rounded-full w-5 h-5 flex items-center justify-center shadow-lg shadow-zenvy-500/30 scale-0 transition-transform duration-300">0</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ═══════════════ MAIN CONTENT ═══════════════ -->
+  <main class="max-w-lg mx-auto pt-[72px]">
+
+    <!-- ═══ HOME SECTION ═══ -->
+    <section id="section-home" class="section-visible">
+      <!-- Hero Banner -->
+      <div class="px-4 pt-4 pb-2">
+        <div class="relative bg-gradient-to-br from-dark-900 via-dark-800 to-dark-900 rounded-2xl p-5 overflow-hidden">
+          <div class="absolute top-0 right-0 w-32 h-32 bg-zenvy-500/20 rounded-full blur-2xl"></div>
+          <div class="absolute bottom-0 left-0 w-24 h-24 bg-zenvy-400/10 rounded-full blur-xl"></div>
+          <div class="relative z-10">
+            <span class="inline-block px-2.5 py-1 bg-zenvy-500/20 text-zenvy-400 text-[10px] font-bold rounded-full mb-2 uppercase tracking-wider">New Season</span>
+            <h2 class="text-white text-xl font-extrabold leading-tight">Summer<br/>Collection '25</h2>
+            <p class="text-dark-400 text-xs mt-1.5 mb-3">Up to 40% off on trending styles</p>
+            <button onclick="scrollToProducts()" class="bg-zenvy-500 hover:bg-zenvy-600 text-white text-xs font-bold px-5 py-2.5 rounded-xl active:scale-95 transition-all shadow-lg shadow-zenvy-500/30">
+              Shop Now →
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Search Bar -->
+      <div class="px-4 py-3" id="search-section">
+        <div class="relative">
+          <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4.5 h-4.5 text-dark-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+          <input id="search-input" type="text" placeholder="Search products..." class="search-input w-full pl-11 pr-10 py-3 bg-dark-100 rounded-xl text-sm text-dark-800 placeholder:text-dark-400 focus:outline-none focus:bg-white border border-transparent focus:border-zenvy-300 transition-all" oninput="handleSearch(this.value)" />
+          <button id="search-clear" class="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-full hover:bg-dark-200 hidden" onclick="clearSearch()">
+            <svg class="w-4 h-4 text-dark-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Category Chips -->
+      <div class="px-4 pb-3">
+        <div id="category-chips" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+      </div>
+
+      <!-- Products Grid -->
+      <div class="px-4 pb-6" id="products-section">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-base font-bold text-dark-900">Popular Products</h3>
+          <span id="product-count" class="text-xs text-dark-400 font-medium"></span>
+        </div>
+        <div id="products-grid" class="grid grid-cols-2 gap-3"></div>
+        <div id="no-results" class="hidden text-center py-12">
+          <div class="text-5xl mb-3">🔍</div>
+          <p class="text-dark-500 font-semibold text-sm">No products found</p>
+          <p class="text-dark-400 text-xs mt-1">Try a different search term</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ SEARCH SECTION ═══ -->
+    <section id="section-search" class="section-hidden px-4 pt-4">
+      <h2 class="text-xl font-extrabold text-dark-900 mb-1">Discover</h2>
+      <p class="text-dark-400 text-xs mb-4">Find what you love</p>
+      <div class="relative mb-5">
+        <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4.5 h-4.5 text-dark-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        <input id="discover-search-input" type="text" placeholder="Search anything..." class="search-input w-full pl-11 pr-4 py-3.5 bg-dark-100 rounded-xl text-sm text-dark-800 placeholder:text-dark-400 focus:outline-none focus:bg-white border border-transparent focus:border-zenvy-300 transition-all" oninput="handleDiscoverSearch(this.value)" />
+      </div>
+      <div id="discover-categories" class="grid grid-cols-2 gap-3 mb-6"></div>
+      <div id="discover-results" class="grid grid-cols-2 gap-3"></div>
+    </section>
+
+    <!-- ═══ PROFILE SECTION ═══ -->
+    <section id="section-profile" class="section-hidden px-4 pt-4 pb-6">
+      <h2 class="text-xl font-extrabold text-dark-900 mb-5">My Account</h2>
+      <!-- Profile Card -->
+      <div class="bg-gradient-to-br from-dark-900 to-dark-800 rounded-2xl p-5 mb-5 relative overflow-hidden">
+        <div class="absolute top-0 right-0 w-28 h-28 bg-zenvy-500/10 rounded-full blur-2xl"></div>
+        <div class="relative z-10 flex items-center gap-3.5">
+          <div class="w-14 h-14 bg-gradient-to-br from-zenvy-400 to-zenvy-600 rounded-full flex items-center justify-center text-white text-xl font-black shadow-lg">Z</div>
+          <div>
+            <h3 class="text-white font-bold text-base">Zenvy User</h3>
+            <p class="text-dark-400 text-xs">user@zenvy.com</p>
+          </div>
+        </div>
+      </div>
+      <!-- Stats Row -->
+      <div id="profile-stats" class="grid grid-cols-3 gap-3 mb-5"></div>
+      <!-- Orders Section -->
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-sm font-bold text-dark-900">My Orders</h3>
+        <button onclick="clearOrders()" class="text-[11px] text-red-400 font-semibold hover:text-red-500 transition-colors">Clear All</button>
+      </div>
+      <div id="orders-list"></div>
+    </section>
+
+  </main>
+
+  <!-- ═══════════════ CART DRAWER ═══════════════ -->
+  <div id="cart-overlay" class="overlay fixed inset-0 bg-black/50 backdrop-blur-sm z-[70]" onclick="closeCartDrawer()"></div>
+  <div id="cart-drawer" class="cart-drawer fixed top-0 right-0 h-full w-full max-w-md bg-white z-[80] flex flex-col shadow-2xl">
+    <div class="flex items-center justify-between p-4 border-b border-dark-100">
+      <div class="flex items-center gap-2">
+        <h2 class="text-lg font-extrabold text-dark-900">My Cart</h2>
+        <span id="cart-item-count" class="bg-zenvy-100 text-zenvy-700 text-[11px] font-bold px-2 py-0.5 rounded-full">0</span>
+      </div>
+      <button onclick="closeCartDrawer()" class="p-2 rounded-xl hover:bg-dark-100 active:scale-95 transition-all">
+        <svg class="w-5 h-5 text-dark-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div id="cart-items" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
+    <div id="cart-footer" class="border-t border-dark-100 p-4 bg-white">
+      <div class="flex justify-between items-center mb-3">
+        <span class="text-sm text-dark-500 font-medium">Total</span>
+        <span id="cart-total" class="text-xl font-extrabold text-dark-900">$0.00</span>
+      </div>
+      <button id="checkout-btn" onclick="initiateCheckout()" class="w-full bg-gradient-to-r from-zenvy-500 to-zenvy-600 text-white font-bold py-3.5 rounded-xl active:scale-[.98] transition-all shadow-lg shadow-zenvy-500/30 text-sm disabled:opacity-50 disabled:cursor-not-allowed">
+        Proceed to Checkout
+      </button>
+    </div>
+  </div>
+
+  <!-- ═══════════════ CHECKOUT MODAL ═══════════════ -->
+  <div id="checkout-modal" class="fixed inset-0 z-[90] flex items-center justify-center p-4 hidden">
+    <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" onclick="closeCheckoutModal()"></div>
+    <div id="checkout-content" class="relative bg-white rounded-3xl p-6 w-full max-w-sm shadow-2xl animate-scaleIn"></div>
+  </div>
+
+  <!-- ═══════════════ BOTTOM NAVIGATION ═══════════════ -->
+  <nav class="fixed bottom-0 left-0 right-0 z-[60] bg-white/90 backdrop-blur-xl border-t border-dark-100/50">
+    <div class="max-w-lg mx-auto px-2">
+      <div class="flex items-center justify-around py-2">
+        <button onclick="switchSection('home')" class="bottom-nav-item active flex flex-col items-center gap-0.5 py-1 px-4 relative" data-section="home">
+          <div class="nav-indicator absolute top-0 left-1/2 -translate-x-1/2 w-8 h-0.5 bg-zenvy-500 rounded-full transition-transform origin-center scale-x-100"></div>
+          <svg class="nav-icon w-6 h-6 transition-colors" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/></svg>
+          <span class="nav-label text-[10px] font-semibold transition-colors">Home</span>
+        </button>
+        <button onclick="switchSection('search')" class="bottom-nav-item flex flex-col items-center gap-0.5 py-1 px-4 relative" data-section="search">
+          <div class="nav-indicator absolute top-0 left-1/2 -translate-x-1/2 w-8 h-0.5 bg-zenvy-500 rounded-full transition-transform origin-center scale-x-0"></div>
+          <svg class="nav-icon w-6 h-6 text-dark-400 transition-colors" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+          <span class="nav-label text-[10px] font-semibold text-dark-400 transition-colors">Search</span>
+        </button>
+        <button onclick="openCartDrawer()" class="bottom-nav-item flex flex-col items-center gap-0.5 py-1 px-4 relative" data-section="cart">
+          <div class="nav-indicator absolute top-0 left-1/2 -translate-x-1/2 w-8 h-0.5 bg-zenvy-500 rounded-full transition-transform origin-center scale-x-0"></div>
+          <div class="relative">
+            <svg class="nav-icon w-6 h-6 text-dark-400 transition-colors" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+            <span id="nav-cart-badge" class="absolute -top-1.5 -right-2 bg-zenvy-500 text-white text-[9px] font-bold rounded-full w-4 h-4 flex items-center justify-center scale-0 transition-transform">0</span>
+          </div>
+          <span class="nav-label text-[10px] font-semibold text-dark-400 transition-colors">Cart</span>
+        </button>
+        <button onclick="switchSection('profile')" class="bottom-nav-item flex flex-col items-center gap-0.5 py-1 px-4 relative" data-section="profile">
+          <div class="nav-indicator absolute top-0 left-1/2 -translate-x-1/2 w-8 h-0.5 bg-zenvy-500 rounded-full transition-transform origin-center scale-x-0"></div>
+          <svg class="nav-icon w-6 h-6 text-dark-400 transition-colors" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span class="nav-label text-[10px] font-semibold text-dark-400 transition-colors">Profile</span>
+        </button>
+      </div>
+    </div>
+    <!-- Safe area spacer for notched phones -->
+    <div class="h-[env(safe-area-inset-bottom)]"></div>
+  </nav>
+
+  <script src="app.js"></script>
+</body>
+</html>
